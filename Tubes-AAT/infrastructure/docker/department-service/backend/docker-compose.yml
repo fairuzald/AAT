@@ -1,0 +1,41 @@
+services:
+  department-service:
+    container_name: laporku-department-service
+    build:
+      context: ../../../../services/department-service
+      dockerfile: ../../infrastructure/docker/department-service/backend/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ../../../../services/department-service/.env
+    expose:
+      - "3002"
+    volumes:
+      - ../../../../services/department-service/src:/app/src:ro
+    depends_on:
+      postgres-dept:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - laporku-network
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '--no-verbose',
+          '--tries=1',
+          '--spider',
+          'http://localhost:3002/health',
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    develop:
+      watch:
+        - action: sync
+          path: ../../../../services/department-service/src
+          target: /app/src
+        - action: rebuild
+          path: ../../../../services/department-service/package.json

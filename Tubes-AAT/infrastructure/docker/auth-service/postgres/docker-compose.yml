@@ -1,0 +1,30 @@
+services:
+  postgres-auth:
+    image: postgres:15-alpine
+    container_name: laporku-postgres-auth
+    ports:
+      - '${POSTGRES_AUTH_PORT:-5433}:5432'
+    environment:
+      POSTGRES_DB: ${POSTGRES_AUTH_DB:-auth_db}
+      POSTGRES_USER: ${POSTGRES_AUTH_USER:-auth_user}
+      POSTGRES_PASSWORD: ${POSTGRES_AUTH_PASSWORD:-auth_password}
+    volumes:
+      - postgres-auth-data:/var/lib/postgresql/data
+      - ../../postgres-init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - laporku-network
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_AUTH_USER:-auth_user} -d ${POSTGRES_AUTH_DB:-auth_db}',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  postgres-auth-data:
+    driver: local

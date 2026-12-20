@@ -1,0 +1,23 @@
+services:
+  postgres-media:
+    container_name: laporku-postgres-media
+    image: postgres:15-alpine
+    restart: unless-stopped
+    ports:
+      - '${POSTGRES_MEDIA_PORT:-5435}:5432'
+    environment:
+      POSTGRES_USER: media_user
+      POSTGRES_PASSWORD: media_password
+      POSTGRES_DB: media_db
+    volumes:
+      - postgres_media_data:/var/lib/postgresql/data
+    networks:
+      - laporku-network
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U media_user -d media_db']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_media_data:

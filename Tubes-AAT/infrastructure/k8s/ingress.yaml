@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: laporku-ingress
+  namespace: laporku
+  annotations:
+    # generic ingress annotation, assuming NGINX
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    # For Kong, we might not need rewrite-target if paths are aligned
+spec:
+  ingressClassName: nginx # or kong, depending on what controller is installed
+  rules:
+  - http:
+      paths:
+      - path: /api
+        pathType: Prefix
+        backend:
+          service:
+            name: api-gateway
+            port:
+              number: 8000
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: frontend
+            port:
+              number: 80

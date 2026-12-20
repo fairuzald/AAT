@@ -1,0 +1,41 @@
+services:
+  auth-service:
+    build:
+      context: ../../../../services/auth-service
+      dockerfile: ../../infrastructure/docker/auth-service/backend/Dockerfile
+    container_name: laporku-auth-service
+    env_file:
+      - ../../../../services/auth-service/.env
+    expose:
+      - "3001"
+    volumes:
+      - ../../../../services/auth-service/src:/app/src:ro
+    depends_on:
+      postgres-auth:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - laporku-network
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '--no-verbose',
+          '--tries=1',
+          '--spider',
+          'http://localhost:3001/health',
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    develop:
+      watch:
+        - action: sync
+          path: ../../../../services/auth-service/src
+          target: /app/src
+        - action: rebuild
+          path: ../../../../services/auth-service/package.json

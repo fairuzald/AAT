@@ -1,0 +1,30 @@
+services:
+  postgres-notification:
+    image: postgres:15-alpine
+    container_name: laporku-postgres-notification
+    ports:
+      - '${POSTGRES_NOTIFICATION_PORT:-5437}:5432'
+    environment:
+      POSTGRES_DB: ${POSTGRES_NOTIFICATION_DB:-notification_db}
+      POSTGRES_USER: ${POSTGRES_NOTIFICATION_USER:-notification_user}
+      POSTGRES_PASSWORD: ${POSTGRES_NOTIFICATION_PASSWORD:-notification_password}
+    volumes:
+      - postgres-notification-data:/var/lib/postgresql/data
+      - ../../postgres-init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - laporku-network
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_NOTIFICATION_USER:-notification_user} -d ${POSTGRES_NOTIFICATION_DB:-notification_db}',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  postgres-notification-data:
+    driver: local

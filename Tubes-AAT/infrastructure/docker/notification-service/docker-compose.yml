@@ -1,0 +1,31 @@
+include:
+  - postgres/docker-compose.yml
+
+services:
+  notification-service:
+    build:
+      context: ../../../services/notification-service
+      dockerfile: Dockerfile
+    container_name: laporku-notification-service
+    ports:
+      - "3005:3005"
+    environment:
+      - NODE_ENV=development
+      - PORT=3005
+      - SERVICE_NAME=notification-service
+      - DATABASE_URL=postgresql://${POSTGRES_NOTIFICATION_USER:-notification_user}:${POSTGRES_NOTIFICATION_PASSWORD:-notification_password}@postgres-notification:5432/${POSTGRES_NOTIFICATION_DB:-notification_db}
+      - RABBITMQ_URL=amqp://REDACTED@rabbitmq:5672
+      - JWT_SECRET=your-super-secret-jwt-key-change-in-production
+      # Email env vars can be added here
+    volumes:
+      - ../../../services/notification-service:/app
+      - /app/node_modules
+    depends_on:
+      postgres-notification:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - laporku-network
+    restart: unless-stopped
+    command: bun run --watch src/server.ts

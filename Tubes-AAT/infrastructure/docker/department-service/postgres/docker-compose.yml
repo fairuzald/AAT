@@ -1,0 +1,23 @@
+services:
+  postgres-dept:
+    container_name: laporku-postgres-dept
+    image: postgres:15-alpine
+    restart: unless-stopped
+    ports:
+      - '${POSTGRES_DEPT_PORT:-5434}:5432'
+    environment:
+      POSTGRES_USER: dept_user
+      POSTGRES_PASSWORD: dept_password
+      POSTGRES_DB: dept_db
+    volumes:
+      - postgres_dept_data:/var/lib/postgresql/data
+    networks:
+      - laporku-network
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U dept_user -d dept_db']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_dept_data:

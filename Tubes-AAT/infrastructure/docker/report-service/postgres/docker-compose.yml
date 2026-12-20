@@ -1,0 +1,24 @@
+services:
+  postgres-report:
+    image: postgres:16-alpine
+    container_name: laporku-postgres-report
+    ports:
+      - '${POSTGRES_REPORT_PORT:-5436}:5432'
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: report_db
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: auth_password
+    volumes:
+      - postgres-report-data:/var/lib/postgresql/data
+    networks:
+      - laporku-network
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U auth_user -d report_db']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  postgres-report-data:

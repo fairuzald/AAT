@@ -1,0 +1,16 @@
+include:
+  - infrastructure/docker/api-gateway/docker-compose.yml
+  - infrastructure/docker/auth-service/docker-compose.yml
+  - infrastructure/docker/report-service/docker-compose.yml
+  - infrastructure/docker/department-service/docker-compose.yml
+  - infrastructure/docker/media-service/docker-compose.yml
+  - infrastructure/docker/redis/docker-compose.yml
+  # - infrastructure/docker/frontend/docker-compose.yml
+  - infrastructure/docker/rabbitmq/docker-compose.yml
+  - infrastructure/docker/observability/docker-compose.yml
+  - infrastructure/docker/notification-service/docker-compose.yml
+
+networks:
+  laporku-network:
+    driver: bridge
+    name: laporku-network
